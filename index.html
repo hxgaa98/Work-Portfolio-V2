@@ -200,11 +200,28 @@ const waLink = p => {
   return `https://wa.me/${n}?text=${encodeURIComponent(t)}`;
 };
 
+/* ---- Profile picture presets (shared by index.html and admin.html) ---- */
+const AVATAR_PRESETS = {
+  "red-smile":["#e50914","smile"], "blue-smile":["#2f6fed","smile"], "yellow-happy":["#f5c518","happy"], "green-smile":["#1db954","smile"],
+  "purple-wink":["#8b5cf6","wink"], "teal-cool":["#14b8a6","cool"], "orange-happy":["#f97316","happy"], "pink-wink":["#ec4899","wink"],
+  "slate-cool":["#475569","cool"], "sky-happy":["#0ea5e9","happy"], "crimson-cool":["#9f1239","cool"], "lime-wink":["#65a30d","wink"]
+};
+function avatarSVG(key){
+  const [bg, face] = AVATAR_PRESETS[key] || AVATAR_PRESETS["red-smile"];
+  const f = "#fff", eyeL = `<rect x="28" y="32" width="9" height="15" rx="2" fill="${f}"/>`, eyeR = `<rect x="63" y="32" width="9" height="15" rx="2" fill="${f}"/>`;
+  const eyes = { smile: eyeL + eyeR, happy: eyeL + eyeR,
+    wink: eyeL + `<path d="M61 41h13" stroke="${f}" stroke-width="5" stroke-linecap="round"/>`,
+    cool: `<rect x="20" y="32" width="26" height="13" rx="4" fill="#111"/><rect x="54" y="32" width="26" height="13" rx="4" fill="#111"/><path d="M46 37h8" stroke="#111" stroke-width="4"/>` }[face];
+  const mouth = face === "happy" ? `<path d="M30 60h40a20 20 0 0 1-40 0z" fill="${f}"/>` : `<path d="M28 62q22 20 44 0" fill="none" stroke="${f}" stroke-width="6" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${eyes}${mouth}</svg>`;
+}
+const isPreset = v => typeof v === "string" && v.startsWith("preset:");
+
 // Profile screen
 function init(data){
   PROFILE = data.profile; PROJECTS = data.projects;
   document.title = PROFILE.name + " · " + (PROFILE.role || "Portfolio");
-  const av = (cls="") => PROFILE.avatar ? `<div class="avatar ${cls}" style="background:url('${encodeURI(PROFILE.avatar)}') center/cover"></div>` : `<div class="avatar ${cls}" style="background:${PROFILE.color}">${esc(PROFILE.initial)}</div>`;
+  const av = (cls="") => isPreset(PROFILE.avatar) ? `<div class="avatar ${cls}" style="overflow:hidden">${avatarSVG(PROFILE.avatar.slice(7))}</div>` : PROFILE.avatar ? `<div class="avatar ${cls}" style="background:url('${/^https?:/.test(PROFILE.avatar) ? PROFILE.avatar : encodeURI(PROFILE.avatar)}') center/cover"></div>` : `<div class="avatar ${cls}" style="background:${PROFILE.color}">${esc(PROFILE.initial)}</div>`;
   $("#plist").innerHTML = `<button class="profile" id="enter">${av()}${esc(PROFILE.name)}</button>`;
   $("#enter").onclick = enter;
   $("#meName").textContent = PROFILE.name;
