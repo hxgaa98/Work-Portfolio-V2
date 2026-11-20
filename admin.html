@@ -8,162 +8,273 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <style>
-:root{--bg:#141414;--bg2:#1f1f1f;--bg3:#2a2a2a;--line:#ffffff1f;--text:#fff;--mute:#b3b3b3;--red:#e50914;--ok:#46d369;--r:12px}
-*{box-sizing:border-box;margin:0}
-body{background:linear-gradient(180deg,#27243b 0,#141414 30rem) no-repeat,#141414;color:var(--text);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;min-height:100vh}
+/* ============ Design tokens ============ */
+:root{
+  /* 4px base spacing scale */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  --radius-sm:8px; --radius:12px; --radius-lg:16px;
+  --bg:#0f0f10; --surface:#18181b; --surface-2:#202024; --surface-3:#2a2a2f;
+  --border:#2e2e33; --border-strong:#3f3f46;
+  --text:#f4f4f5; --text-2:#a1a1aa; --text-3:#71717a;
+  --accent:#e50914; --accent-hover:#f6121d; --accent-soft:#e5091420;
+  --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+  --topbar:64px; --sidebar:340px;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
+a{color:inherit}
 .hidden{display:none!important}
-.logo{color:var(--red);font-weight:800;letter-spacing:.04em;font-size:1.4rem}
-/* Top bar */
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;padding:.9rem 4%;background:#141414f2;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-header h1{font-size:1.1rem;font-weight:700}
-header .sp{margin-left:auto;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-.btn{padding:.6rem 1.1rem;border-radius:10px;font-weight:700;background:#ffffff26;white-space:nowrap}
-.btn:hover{filter:brightness(1.15)}
-.btn.red{background:var(--red)}
-.btn.white{background:#fff;color:#000}
-.btn.ghost{background:none;border:1px solid #ffffff40}
-.btn.sm{padding:.4rem .75rem;font-size:.85rem;border-radius:8px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.dirty{color:#ffb020;font-size:.85rem;font-weight:700}
-/* Login */
-#login{min-height:100vh;display:grid;place-items:center;padding:2rem}
-.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:2rem;width:min(460px,100%);display:grid;gap:1rem;box-shadow:0 20px 60px #0008}
-.panel p{color:var(--mute);font-size:.9rem;line-height:1.5}
-/* Form controls */
-label{display:grid;gap:.35rem;font-size:.8rem;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-input[type=text],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;padding:.65rem .8rem;border-radius:9px;border:1px solid #ffffff2e;background:#0007;text-transform:none;letter-spacing:0;font-weight:400;font-size:.95rem}
-textarea{min-height:90px;resize:vertical;line-height:1.45}
-input:focus,select:focus,textarea:focus{outline:2px solid #ffffff80;outline-offset:1px}
-.check{display:flex;align-items:center;gap:.5rem;text-transform:none;font-size:.95rem;color:#fff;font-weight:500}
-.check input{width:18px;height:18px;accent-color:var(--red)}
-.hint{font-size:.75rem;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:400}
-/* Layout */
-#app{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;padding:1.5rem 4% 4rem;align-items:start}
-@media(max-width:900px){#app{grid-template-columns:1fr}}
-.side{position:sticky;top:5rem;display:grid;gap:1rem}
-@media(max-width:900px){.side{position:static}}
-.box{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:1rem}
-.box h2{font-size:.95rem;margin-bottom:.8rem;display:flex;align-items:center;justify-content:space-between}
-.list{display:grid;gap:.4rem;max-height:60vh;overflow:auto}
-.item{display:flex;align-items:center;gap:.6rem;padding:.5rem;border-radius:9px;text-align:left;width:100%;border:1px solid transparent}
-.item:hover{background:#ffffff12}
-.item.on{background:#ffffff1f;border-color:#ffffff40}
-.item .sw{width:44px;height:28px;border-radius:5px;flex:0 0 auto;background-size:cover;background-position:center}
-.item .t{flex:1;min-width:0}
-.item .t b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item .t small{color:var(--mute);font-size:.75rem}
-.badges{display:flex;gap:.25rem}
-.bd{font-size:.6rem;font-weight:800;padding:2px 5px;border-radius:3px;background:#ffffff26}
-.bd.f{background:var(--red)}
-.bd.t{background:#f5c518;color:#000}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
-.full{grid-column:1/-1}
-.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
-/* Images */
-.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
-.imgf{display:grid;gap:.5rem}
-.prev{border-radius:9px;background:#0006 center/cover no-repeat;border:1px dashed #ffffff33;display:grid;place-items:center;color:var(--mute);font-size:.8rem;overflow:hidden}
-.prev.r169{aspect-ratio:16/9}.prev.r23{aspect-ratio:2/3;max-width:160px}.prev.r11{aspect-ratio:1;max-width:120px}
-.row2{display:flex;gap:.4rem}
-.row2 input[type=text]{flex:1}
-.up{position:relative;overflow:hidden}
-.up input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.grad{height:46px;border-radius:9px;border:1px solid var(--line)}
-.colors{display:flex;gap:.6rem;align-items:center}
-.colors input[type=color]{width:46px;height:36px;border:0;background:none;padding:0}
+
+/* ============ Typography ============ */
+.h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:16px;font-weight:600}
+.h3{font-size:13px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.06em}
+.muted{color:var(--text-2)}
+.small{font-size:12px;color:var(--text-3)}
+.brand{font-weight:800;letter-spacing:.06em;color:var(--accent);font-size:18px}
+
+/* ============ Buttons ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);height:36px;padding:0 var(--s4);border-radius:var(--radius-sm);font-weight:600;font-size:13px;background:var(--surface-3);border:1px solid transparent;white-space:nowrap;transition:background .15s,border-color .15s,opacity .15s}
+.btn:hover{background:#34343a}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn.primary{background:var(--accent)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn.outline{background:transparent;border-color:var(--border-strong)}
+.btn.outline:hover{background:var(--surface-2)}
+.btn.ghost{background:transparent;color:var(--text-2)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--text)}
+.btn.danger{background:transparent;color:var(--danger);border-color:#ef444455}
+.btn.danger:hover{background:#ef444418}
+.btn.sm{height:30px;padding:0 var(--s3);font-size:12px}
+.btn.block{width:100%;height:44px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.icon-btn{width:32px;height:32px;padding:0}
+
+/* ============ Form fields ============ */
+.field{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.field > span{font-size:13px;font-weight:500;color:var(--text)}
+.field .hint{font-size:12px;color:var(--text-3);font-weight:400}
+.input,select.input,textarea.input{width:100%;height:40px;padding:0 var(--s3);border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border-strong);transition:border-color .15s,box-shadow .15s}
+textarea.input{height:auto;min-height:112px;padding:var(--s3);resize:vertical;line-height:1.6}
+.input::placeholder{color:var(--text-3)}
+.input:hover{border-color:#52525b}
+.input:focus{outline:none;border-color:var(--text-2);box-shadow:0 0 0 3px #ffffff14}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg);cursor:pointer}
+.toggle .t-text{display:flex;flex-direction:column;gap:2px}
+.toggle .t-text b{font-weight:500}
+.switch{position:relative;width:40px;height:22px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;border-radius:999px;background:var(--surface-3);transition:.2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked + i{background:var(--accent)}
+.switch input:checked + i::after{transform:translateX(18px)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s5) var(--s4)}
+.form-grid .span-2{grid-column:1/-1}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+
+/* ============ Login ============ */
+#login{min-height:100vh;display:grid;place-items:center;padding:var(--s5);background:radial-gradient(800px 400px at 50% 0%,#e5091418,transparent)}
+.login-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--s7) var(--s6);display:flex;flex-direction:column;gap:var(--s5);box-shadow:0 24px 64px #0009}
+.login-head{display:flex;flex-direction:column;gap:var(--s2);text-align:center;margin-bottom:var(--s2)}
+
+/* ============ App shell ============ */
+.topbar{position:sticky;top:0;z-index:30;height:var(--topbar);display:flex;align-items:center;gap:var(--s4);padding:0 var(--s5);background:#0f0f10e6;backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topbar .divider{width:1px;height:24px;background:var(--border)}
+.topbar .spacer{flex:1}
+.topbar .actions{display:flex;align-items:center;gap:var(--s2)}
+.status{display:inline-flex;align-items:center;gap:var(--s2);font-size:12px;color:var(--text-3);margin-right:var(--s2)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.status.dirty{color:var(--warn)}
+.status.dirty i{background:var(--warn)}
+.layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);min-height:calc(100vh - var(--topbar))}
+
+/* Sidebar */
+.sidebar{border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;position:sticky;top:var(--topbar);height:calc(100vh - var(--topbar))}
+.side-section{padding:var(--s5) var(--s4) var(--s3)}
+.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s3);padding:0 var(--s2)}
+.nav-item{display:flex;align-items:center;gap:var(--s3);width:100%;padding:var(--s2);border-radius:var(--radius-sm);text-align:left;border:1px solid transparent;transition:background .12s}
+.nav-item:hover{background:var(--surface-2)}
+.nav-item.active{background:var(--surface-3);border-color:var(--border-strong)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent) center/cover;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+.nav-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.nav-text b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-text small{font-size:12px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{position:relative;margin:0 0 var(--s3)}
+.search .input{padding-left:36px;height:36px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-3)}
+.list{flex:1;overflow:auto;padding:0 var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s1)}
+.thumb{width:56px;height:32px;border-radius:6px;background:var(--surface-3) center/cover;flex:0 0 auto}
+.tags{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
+.tag{font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:4px;background:var(--surface-3);color:var(--text-2)}
+.tag.feat{background:var(--accent-soft);color:#ff6b72}
+.tag.top{background:#f5c51822;color:#f5c518}
+.sep{height:1px;background:var(--border);margin:0 var(--s4)}
+.empty-list{padding:var(--s6) var(--s4);text-align:center;color:var(--text-3)}
+
+/* Main */
+.main{padding:var(--s6) var(--s6) var(--s8);display:flex;justify-content:center}
+.content{width:100%;max-width:880px;display:flex;flex-direction:column;gap:var(--s5)}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;padding-bottom:var(--s2)}
+.page-head .titles{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
+.page-head .tools{display:flex;gap:var(--s2);flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-head{padding:var(--s4) var(--s5);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+.card-body{padding:var(--s5)}
+.stack{display:flex;flex-direction:column;gap:var(--s3)}
+
+/* Media */
+.media-grid{display:grid;grid-template-columns:2fr 2fr 1.2fr;gap:var(--s5)}
+@media(max-width:900px){.media-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.media-grid{grid-template-columns:1fr}}
+.media{display:flex;flex-direction:column;gap:var(--s3)}
+.media-label{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+.media-label b{font-weight:500}
+.drop{position:relative;border-radius:var(--radius-sm);border:1px dashed var(--border-strong);background:var(--bg) center/cover no-repeat;display:grid;place-items:center;color:var(--text-3);font-size:12px;cursor:pointer;overflow:hidden;transition:border-color .15s}
+.drop:hover{border-color:var(--text-2)}
+.drop.has{border-style:solid;border-color:var(--border)}
+.drop.has .drop-hint{opacity:0;background:#000a;color:#fff;transition:opacity .15s}
+.drop.has:hover .drop-hint{opacity:1}
+.drop-hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:var(--s3)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.r169{aspect-ratio:16/9}.r23{aspect-ratio:2/3}.r11{aspect-ratio:1;max-width:160px}
+.drop.contain{background-size:contain;background-color:#000;aspect-ratio:auto;height:180px}
+.path{height:32px;font-size:12px;color:var(--text-2)}
+.gradient-row{display:flex;align-items:center;gap:var(--s3)}
+.gradient-row input[type=color]{width:40px;height:40px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--bg);padding:4px;cursor:pointer}
+.gradient-preview{flex:1;height:40px;border-radius:var(--radius-sm);border:1px solid var(--border)}
+
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);text-align:center;padding:var(--s8) var(--s5);color:var(--text-2);min-height:50vh}
+.empty .ico{width:56px;height:56px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;margin-bottom:var(--s2)}
+
 /* Toast */
-#toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);z-index:99;background:#262626;border:1px solid #ffffff33;padding:.75rem 1.2rem;border-radius:10px;box-shadow:0 10px 30px #000a;font-size:.9rem;max-width:90vw}
-#toast.err{border-color:var(--red)}#toast.ok{border-color:var(--ok)}
-.empty{color:var(--mute);padding:2rem;text-align:center}
+#toast{position:fixed;bottom:var(--s5);right:var(--s5);z-index:99;max-width:min(420px,calc(100vw - 48px));padding:var(--s3) var(--s4);border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border-strong);border-left:3px solid var(--text-2);box-shadow:0 12px 32px #000a;font-size:13px}
+#toast.ok{border-left-color:var(--ok)}#toast.err{border-left-color:var(--danger)}
+
+/* Responsive shell */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+  .list{max-height:320px}
+  .main{padding:var(--s5) var(--s4) var(--s7)}
+  .topbar{padding:0 var(--s4)}
+  .topbar .h2,.topbar .divider,.hide-sm,#statusText{display:none}
+  .status{margin-right:0}
+  .topbar .actions{gap:var(--s1)}
+}
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
+<!-- ============ LOGIN ============ -->
 <section id="login">
-  <div class="panel">
-    <div class="logo">Portfolio Admin</div>
-    <p>Sign in with your admin account. Changes go live on your site immediately, with no redeploy needed.</p>
-    <label>Email<input type="text" id="email" autocomplete="username"></label>
-    <label>Password<input type="password" id="password" autocomplete="current-password"></label>
-    <button class="btn red" id="connect">Sign in</button>
-  </div>
+  <form class="login-card" id="loginForm">
+    <div class="login-head">
+      <div class="brand" id="loginBrand">AXE</div>
+      <div class="h1">Portfolio Admin</div>
+      <p class="muted">Sign in to manage your projects.</p>
+    </div>
+    <label class="field"><span>Email</span><input class="input" type="email" id="email" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input class="input" type="password" id="password" autocomplete="current-password" required></label>
+    <button class="btn primary block" id="connect" type="submit">Sign in</button>
+  </form>
 </section>
 
-<!-- APP -->
+<!-- ============ APP ============ -->
 <div id="shell" class="hidden">
-  <header>
-    <div class="logo" id="brand">AXE</div>
-    <h1>Portfolio Admin</h1>
-    <div class="sp">
-      <span class="dirty hidden" id="dirty">● Unsaved changes</span>
-      <button class="btn ghost sm" id="reload" title="Discard local edits and reload">Reload</button>
-      <button class="btn ghost sm" id="download">Backup JSON</button>
-      <a class="btn ghost sm" id="viewSite" href="./" target="_blank" style="text-decoration:none">View site</a>
+  <header class="topbar">
+    <div class="brand" id="brand">AXE</div>
+    <div class="divider"></div>
+    <div class="h2">Portfolio Admin</div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <span class="status" id="status"><i></i><span id="statusText">All changes saved</span></span>
+      <a class="btn ghost sm hide-sm" href="./" target="_blank" rel="noopener">View site ↗</a>
+      <button class="btn ghost sm hide-sm" id="download">Backup</button>
       <button class="btn ghost sm" id="logout">Log out</button>
-      <button class="btn red" id="save" disabled>Save &amp; Publish</button>
+      <button class="btn primary" id="save" disabled>Save &amp; Publish</button>
     </div>
   </header>
 
-  <div id="app">
-    <aside class="side">
-      <div class="box">
-        <h2>Profile <button class="btn sm" id="editProfile">Edit</button></h2>
-        <div id="profSum" class="hint" style="font-size:.85rem"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-section">
+        <div class="side-head"><span class="h3">Profile</span></div>
+        <button class="nav-item" id="profileNav">
+          <span class="avatar" id="navAvatar"></span>
+          <span class="nav-text"><b id="navName">—</b><small id="navRole">—</small></span>
+        </button>
       </div>
-      <div class="box">
-        <h2>Projects <span><button class="btn sm white" id="add">+ Add</button></span></h2>
-        <input type="text" id="filter" placeholder="Filter projects…" style="margin-bottom:.6rem">
-        <div class="list" id="list"></div>
+      <div class="sep"></div>
+      <div class="side-section" style="padding-bottom:0">
+        <div class="side-head">
+          <span class="h3">Projects <span class="small" id="count"></span></span>
+          <button class="btn sm primary" id="add">+ New</button>
+        </div>
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="input" id="filter" placeholder="Search projects">
+        </div>
       </div>
+      <div class="list" id="list"></div>
     </aside>
-    <main class="box" id="editor"><div class="empty">Select a project to edit, or add a new one.</div></main>
+
+    <main class="main"><div class="content" id="editor"></div></main>
   </div>
 </div>
 
 <div id="toast" class="hidden"></div>
 
 <script>
-/* ---------- State ---------- */
+/* ============ Setup ============ */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const C = window.PORTFOLIO_CONFIG || {};
-const db = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+const configured = C.supabaseUrl && !/YOUR-/.test(C.supabaseUrl + C.supabaseAnonKey) && window.supabase;
+const db = configured ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey) : null;
 const BUCKET = C.bucket || "portfolio";
-let DATA = null, sel = null, dirty = false, loadedIds = [];
+let DATA = null, sel = null, view = "empty", dirty = false, loadedIds = [];
 const localPreview = {};
 
-/* ---------- Database ---------- */
-const PCOLS = ["title","year","type","category","role","tools","desc","featured","video","badge","gradient","thumb","poster","banner"];
+/* ============ Helpers ============ */
+let tt; function toast(msg, kind = ""){ const t = $("#toast"); t.textContent = msg; t.className = kind; clearTimeout(tt); tt = setTimeout(() => t.classList.add("hidden"), kind === "err" ? 7000 : 3000); }
+function setDirty(v){ dirty = v; $("#save").disabled = !v; $("#status").classList.toggle("dirty", v); $("#statusText").textContent = v ? "Unsaved changes" : "All changes saved"; }
+const isImg = v => /\.(png|jpe?g|svg|webp|gif)(\?|$)/i.test(v || "") || /^https?:\/\//.test(v || "");
+const imgURL = p => !p ? "" : (localPreview[p] || (/^(https?:)?\/\//.test(p) ? p : "./" + encodeURI(p)));
+const typesOf = p => (Array.isArray(p.type) ? p.type : [p.type]).filter(Boolean);
+const catsOf  = p => (Array.isArray(p.category) ? p.category : [p.category]).filter(Boolean);
+const toList  = s => s.split(",").map(x => x.trim()).filter(Boolean);
+const uniq = a => [...new Set(a)];
+const gradColors = g => { const m = (g || "").match(/#[0-9a-f]{6}/gi) || []; return [m[0] || "#314755", m[1] || "#26a0da"]; };
+
+/* ============ Data ============ */
+const PCOLS = ["title","year","role","tools","desc","featured","video","badge","gradient","thumb","poster","banner"];
 async function load(){
-  toast("Loading…");
   const [pr, pj] = await Promise.all([
     db.from("profile").select("*").eq("id", 1).maybeSingle(),
     db.from("projects").select("*").order("sort_order", { ascending: true })
   ]);
   if(pr.error) throw pr.error; if(pj.error) throw pj.error;
-  DATA = {
-    profile: pr.data || { id: 1 },
-    projects: pj.data.map(p => ({ ...p, top10: p.top10_rank ? p.top10_rank : !!p.top10 }))
-  };
+  DATA = { profile: pr.data || { id: 1 }, projects: pj.data.map(p => ({ ...p, type: typesOf(p), category: catsOf(p), top10: p.top10_rank ? p.top10_rank : !!p.top10 })) };
   loadedIds = DATA.projects.map(p => p.id);
-  sel = null; setDirty(false); renderList(); renderProfileSum();
-  $("#editor").innerHTML = `<div class="empty">Select a project to edit, or add a new one.</div>`;
-  toast("Loaded ✓", "ok");
+  sel = null; view = "empty"; setDirty(false); renderSidebar(); renderMain();
 }
 
 async function save(){
-  $("#save").disabled = true; toast("Publishing…");
+  $("#save").disabled = true; $("#save").textContent = "Publishing…";
   try{
-    const prof = { ...DATA.profile, id: 1, updated_at: new Date().toISOString() };
-    const e1 = (await db.from("profile").upsert(prof)).error; if(e1) throw e1;
+    const now = new Date().toISOString();
+    const e1 = (await db.from("profile").upsert({ ...DATA.profile, id: 1, updated_at: now })).error; if(e1) throw e1;
     const rows = DATA.projects.map((p, i) => {
-      const r = { sort_order: i, updated_at: new Date().toISOString() };
+      const r = { sort_order: i, updated_at: now };
       PCOLS.forEach(k => r[k] = p[k] === "" ? null : (p[k] ?? null));
       r.type = typesOf(p); r.category = catsOf(p);
       r.year = p.year === "" || p.year == null ? null : +p.year;
+      r.featured = !!p.featured;
       r.top10 = !!p.top10; r.top10_rank = typeof p.top10 === "number" ? p.top10 : null;
       if(p.id) r.id = p.id;
       return r;
@@ -178,192 +289,234 @@ async function save(){
       data.forEach(d => { DATA.projects[d.sort_order].id = d.id; });
     }
     loadedIds = DATA.projects.map(p => p.id);
-    setDirty(false);
-    toast("Published ✓ Changes are live now.", "ok");
+    setDirty(false); toast("Published. Your changes are live.", "ok");
   }catch(e){
     const msg = /row-level security|permission/i.test(e.message || "") ? "This account isn't listed as an admin." : (e.message || e);
     toast("Save failed: " + msg, "err"); $("#save").disabled = false;
-  }
+  }finally{ $("#save").textContent = "Save & Publish"; }
 }
 
 async function uploadImage(file){
-  const clean = file.name.replace(/[^\w.\-]+/g, "-").toLowerCase();
-  const path = `img/${Date.now()}-${clean}`;
+  const path = `img/${Date.now()}-${file.name.replace(/[^\w.\-]+/g, "-").toLowerCase()}`;
   toast(`Uploading ${file.name}…`);
   const { error } = await db.storage.from(BUCKET).upload(path, file, { cacheControl: "31536000", contentType: file.type });
   if(error){ toast("Upload failed: " + error.message, "err"); return null; }
   const url = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   localPreview[url] = URL.createObjectURL(file);
-  toast("Uploaded ✓ (click Save & Publish to apply)", "ok");
+  toast("Image uploaded. Click Save & Publish to apply.", "ok");
   return url;
 }
 
-/* ---------- UI helpers ---------- */
-let tt; function toast(msg, kind=""){ const t = $("#toast"); t.textContent = msg; t.className = kind; clearTimeout(tt); tt = setTimeout(() => t.classList.add("hidden"), kind === "err" ? 7000 : 3500); }
-function setDirty(v){ dirty = v; $("#dirty").classList.toggle("hidden", !v); $("#save").disabled = !v; }
-const imgURL = p => !p ? "" : (localPreview[p] || (/^(https?:)?\/\//.test(p) ? p : "./" + encodeURI(p)));
-const bgOf = p => { const u = imgURL(p.thumb || p.banner || p.poster); return u ? `url('${u}') center/cover, ${p.gradient || "#333"}` : (p.gradient || "#333"); };
-const typesOf = p => (Array.isArray(p.type) ? p.type : [p.type]).filter(Boolean);
-const catsOf = p => (Array.isArray(p.category) ? p.category : [p.category]).filter(Boolean);
-const toList = s => s.split(",").map(x => x.trim()).filter(Boolean);
-const fromList = a => a.length > 1 ? a : (a[0] || "");
-const allTypes = () => [...new Set(DATA.projects.flatMap(typesOf))];
-const allCats = () => [...new Set(DATA.projects.flatMap(catsOf))];
+/* ============ Sidebar ============ */
+function renderSidebar(){
+  const P = DATA.profile;
+  const textLogo = P.logo && !isImg(P.logo) ? P.logo : "AXE";
+  $("#brand").textContent = textLogo;
+  $("#navName").textContent = P.name || "Your name";
+  $("#navRole").textContent = P.role || "Add a role";
+  const av = $("#navAvatar");
+  av.style.backgroundImage = P.avatar ? `url('${imgURL(P.avatar)}')` : "";
+  av.style.backgroundColor = P.color || "var(--accent)";
+  av.textContent = P.avatar ? "" : (P.initial || (P.name || "?")[0]);
+  $("#profileNav").classList.toggle("active", view === "profile");
 
-/* ---------- Sidebar ---------- */
-function renderList(){
   const f = $("#filter").value.trim().toLowerCase();
-  $("#brand").textContent = (DATA.profile.logo && !/\.(png|jpe?g|svg|webp)$/i.test(DATA.profile.logo)) ? DATA.profile.logo : "AXE";
-  $("#list").innerHTML = DATA.projects.map((p,i) => ({p,i}))
-    .filter(({p}) => !f || [p.title,p.role,p.year,typesOf(p).join(" ")].join(" ").toLowerCase().includes(f))
-    .map(({p,i}) => `<button class="item${i===sel?" on":""}" data-i="${i}">
-      <span class="sw" style="background:${bgOf(p)}"></span>
-      <span class="t"><b>${esc(p.title || "Untitled")}</b><small>${esc(p.year || "")} · ${esc(typesOf(p).join(" · "))}</small></span>
-      <span class="badges">${p.featured ? `<span class="bd f">FEAT</span>` : ""}${p.top10 ? `<span class="bd t">${typeof p.top10 === "number" ? "#" + p.top10 : "TOP"}</span>` : ""}</span>
-    </button>`).join("") || `<div class="hint">No projects.</div>`;
+  $("#count").textContent = `· ${DATA.projects.length}`;
+  const items = DATA.projects.map((p, i) => ({ p, i }))
+    .filter(({ p }) => !f || [p.title, p.role, p.year, typesOf(p).join(" "), catsOf(p).join(" ")].join(" ").toLowerCase().includes(f));
+  $("#list").innerHTML = items.length ? items.map(({ p, i }) => {
+    const img = imgURL(p.thumb || p.banner || p.poster);
+    return `<button class="nav-item${view === "project" && i === sel ? " active" : ""}" data-i="${i}">
+      <span class="thumb" style="background:${img ? `url('${img}') center/cover,` : ""}${esc(p.gradient || "var(--surface-3)")}"></span>
+      <span class="nav-text"><b>${esc(p.title || "Untitled")}</b><small>${esc([p.year, typesOf(p).join(", ")].filter(Boolean).join(" · "))}</small></span>
+      <span class="tags">${p.featured ? `<span class="tag feat">HERO</span>` : ""}${p.top10 ? `<span class="tag top">${typeof p.top10 === "number" ? "#" + p.top10 : "TOP"}</span>` : ""}</span>
+    </button>`;
+  }).join("") : `<div class="empty-list">No projects match “${esc(f)}”.</div>`;
 }
-$("#list").onclick = e => { const b = e.target.closest("[data-i]"); if(b){ sel = +b.dataset.i; renderList(); renderEditor(); } };
-$("#filter").oninput = renderList;
-function renderProfileSum(){ const p = DATA.profile; $("#profSum").innerHTML = `<b style="color:#fff">${esc(p.name)}</b><br>${esc(p.role)}<br>WhatsApp: ${esc(p.whatsapp || "—")}`; }
+$("#list").onclick = e => { const b = e.target.closest("[data-i]"); if(b){ sel = +b.dataset.i; view = "project"; renderSidebar(); renderMain(); } };
+$("#filter").oninput = renderSidebar;
+$("#profileNav").onclick = () => { view = "profile"; sel = null; renderSidebar(); renderMain(); };
 
-/* ---------- Project editor ---------- */
-function imgField(key, label, ratio, size, val){
-  return `<div class="imgf">
-    <label>${label} <span class="hint">${size}</span></label>
-    <div class="prev ${ratio}" id="pv_${key}" style="${val ? `background-image:url('${imgURL(val)}')` : ""}">${val ? "" : "No image"}</div>
-    <div class="row2"><input type="text" data-k="${key}" value="${esc(val)}" placeholder="img/file.png">
-      <span class="btn sm up">Upload<input type="file" accept="image/*" data-up="${key}"></span></div>
-  </div>`;
-}
-function gradColors(g){ const m = (g || "").match(/#[0-9a-f]{6}/gi) || []; return [m[0] || "#314755", m[1] || "#26a0da"]; }
-
-function renderEditor(){
-  const p = DATA.projects[sel]; if(!p){ $("#editor").innerHTML = `<div class="empty">Select a project to edit, or add a new one.</div>`; return; }
-  const [c1,c2] = gradColors(p.gradient);
-  const topMode = typeof p.top10 === "number" ? "rank" : (p.top10 ? "yes" : "no");
-  $("#editor").innerHTML = `
-  <div class="toolbar">
-    <button class="btn sm" id="up">↑ Move up</button><button class="btn sm" id="down">↓ Move down</button>
-    <button class="btn sm" id="dup">Duplicate</button>
-    <button class="btn sm" id="del" style="background:#e5091433;color:#ff6b6b;margin-left:auto">Delete</button>
-  </div>
-  <div class="grid">
-    <label class="full">Title<input type="text" data-k="title" value="${esc(p.title)}"></label>
-    <label>Year<input type="number" data-k="year" value="${esc(p.year)}"></label>
-    <label>Role<input type="text" data-k="role" value="${esc(p.role)}"></label>
-    <label>Type <span class="hint">comma-separated → tabs</span><input type="text" data-l="type" list="dlTypes" value="${esc(typesOf(p).join(", "))}"></label>
-    <label>Category <span class="hint">comma-separated → menu</span><input type="text" data-l="category" list="dlCats" value="${esc(catsOf(p).join(", "))}"></label>
-    <label class="full">Tools<input type="text" data-k="tools" value="${esc(p.tools)}"></label>
-    <label class="full">Description<textarea data-k="desc">${esc(p.desc)}</textarea></label>
-    <label class="full">Video URL<input type="url" data-k="video" value="${esc(p.video)}" placeholder="https://youtube.com/…"></label>
-    <label>Badge <span class="hint">optional label, e.g. NEW</span><input type="text" data-k="badge" value="${esc(p.badge)}"></label>
-    <div style="display:grid;gap:.6rem;align-content:end">
-      <label class="check"><input type="checkbox" id="featured" ${p.featured ? "checked" : ""}> Featured in hero carousel</label>
+/* ============ Reusable markup ============ */
+const card = (title, sub, body) => `<section class="card"><div class="card-head"><div class="h2">${title}</div>${sub ? `<div class="small">${sub}</div>` : ""}</div><div class="card-body">${body}</div></section>`;
+const field = (label, input, hint = "", span = false) => `<label class="field${span ? " span-2" : ""}"><span>${label}</span>${input}${hint ? `<span class="hint">${hint}</span>` : ""}</label>`;
+const text = (key, val, attrs = "") => `<input class="input" ${attrs} data-k="${key}" value="${esc(val)}">`;
+const mediaSlot = (key, label, size, ratio, val, extra = "") => `
+  <div class="media">
+    <div class="media-label"><b>${label}</b><span class="small">${size}</span></div>
+    <div class="drop ${ratio} ${extra}${val && isImg(val) ? " has" : ""}" id="pv_${key}" style="${val && isImg(val) ? `background-image:url('${imgURL(val)}')` : ""}">
+      <div class="drop-hint">${val && isImg(val) ? "Replace image" : "Click to upload"}</div>
+      <input type="file" accept="image/*" data-up="${key}">
     </div>
-    <label>Top 10
-      <select id="topMode"><option value="no">Not in Top 10</option><option value="yes">In Top 10 (auto order)</option><option value="rank">In Top 10 at position…</option></select>
-    </label>
-    <label id="rankWrap" class="${topMode==="rank"?"":"hidden"}">Position (1 = first)<input type="number" min="1" max="10" id="rank" value="${topMode==="rank" ? p.top10 : 1}"></label>
-    <div class="full"><label>Fallback gradient</label>
-      <div class="colors" style="margin-top:.35rem"><input type="color" id="g1" value="${c1}"><input type="color" id="g2" value="${c2}"><div class="grad" id="gp" style="flex:1;background:${esc(p.gradient)}"></div></div></div>
-  </div>
-  <h2 style="font-size:.95rem;margin:1.6rem 0 .8rem">Images</h2>
-  <div class="imgs">
-    ${imgField("banner","Banner","r169","1920×1080",p.banner)}
-    ${imgField("thumb","Thumbnail","r169","640×360",p.thumb)}
-    ${imgField("poster","Poster","r23","600×900",p.poster)}
-  </div>
-  <datalist id="dlTypes">${allTypes().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
-  <datalist id="dlCats">${allCats().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`;
-  $("#topMode").value = topMode;
-  bindEditor(p);
+    <input class="input path" data-k="${key}" value="${esc(val)}" placeholder="or paste a path / URL">
+  </div>`;
+function setPreview(key, val){
+  const el = $("#pv_" + key); if(!el) return; const ok = val && isImg(val);
+  el.style.backgroundImage = ok ? `url('${imgURL(val)}')` : "";
+  el.classList.toggle("has", !!ok);
+  el.querySelector(".drop-hint").textContent = ok ? "Replace image" : "Click to upload";
 }
 
-function bindEditor(p){
+/* ============ Main views ============ */
+function renderMain(){
   const ed = $("#editor");
-  const changed = () => { setDirty(true); renderList(); };
+  if(view === "profile") return renderProfile(ed);
+  if(view === "project" && DATA.projects[sel]) return renderProject(ed, DATA.projects[sel]);
+  ed.innerHTML = `<div class="empty"><div class="ico">✎</div><div class="h2" style="color:var(--text)">Nothing selected</div><p>Choose a project from the list, or create a new one.</p><button class="btn primary" style="margin-top:var(--s3)" onclick="$('#add').click()">+ New project</button></div>`;
+}
+
+function renderProject(ed, p){
+  const [c1, c2] = gradColors(p.gradient);
+  const topMode = typeof p.top10 === "number" ? "rank" : (p.top10 ? "yes" : "no");
+  const typesDL = uniq(DATA.projects.flatMap(typesOf)), catsDL = uniq(DATA.projects.flatMap(catsOf));
+  ed.innerHTML = `
+  <div class="page-head">
+    <div class="titles"><span class="small">Project ${sel + 1} of ${DATA.projects.length}</span><div class="h1">${esc(p.title || "Untitled")}</div></div>
+    <div class="tools">
+      <button class="btn outline sm icon-btn" id="up" title="Move up">↑</button>
+      <button class="btn outline sm icon-btn" id="down" title="Move down">↓</button>
+      <button class="btn outline sm" id="dup">Duplicate</button>
+      <button class="btn danger sm" id="del">Delete</button>
+    </div>
+  </div>
+
+  ${card("Basic information", "What visitors see first.", `<div class="form-grid">
+    ${field("Title", text("title", p.title), "", true)}
+    ${field("Year", text("year", p.year, 'type="number" min="1990" max="2100"'))}
+    ${field("Role", text("role", p.role, 'placeholder="e.g. Director / Editor"'))}
+    ${field("Description", `<textarea class="input" data-k="desc" placeholder="A short summary of the project">${esc(p.desc)}</textarea>`, "", true)}
+  </div>`)}
+
+  ${card("Classification", "Controls the filter tabs and category rows on the site.", `<div class="form-grid">
+    ${field("Type", `<input class="input" data-l="type" list="dlTypes" value="${esc(typesOf(p).join(", "))}">`, "Separate multiple types with commas.")}
+    ${field("Category", `<input class="input" data-l="category" list="dlCats" value="${esc(catsOf(p).join(", "))}">`, "Separate multiple categories with commas.")}
+    ${field("Tools", text("tools", p.tools, 'placeholder="e.g. Blender, After Effects"'), "", true)}
+    ${field("Video URL", text("video", p.video, 'type="url" placeholder="https://youtube.com/…"'))}
+    ${field("Badge", text("badge", p.badge, 'placeholder="e.g. NEW"'), "Optional label shown on the hero banner.")}
+  </div>
+  <datalist id="dlTypes">${typesDL.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
+  <datalist id="dlCats">${catsDL.map(t => `<option value="${esc(t)}">`).join("")}</datalist>`)}
+
+  ${card("Visibility", "Where this project is highlighted.", `<div class="stack">
+    <label class="toggle"><span class="t-text"><b>Feature in hero carousel</b><span class="small">Shown in the large rotating banner at the top.</span></span>
+      <span class="switch"><input type="checkbox" id="featured" ${p.featured ? "checked" : ""}><i></i></span></label>
+    <div class="form-grid">
+      ${field("Top 10 row", `<select class="input" id="topMode"><option value="no">Not included</option><option value="yes">Included (automatic order)</option><option value="rank">Included at a fixed position</option></select>`)}
+      <label class="field${topMode === "rank" ? "" : " hidden"}" id="rankWrap"><span>Position</span><input class="input" type="number" min="1" max="10" id="rank" value="${topMode === "rank" ? p.top10 : 1}"><span class="hint">1 is shown first.</span></label>
+    </div>
+  </div>`)}
+
+  ${card("Media", "Upload images at the recommended sizes for sharp results.", `<div class="stack" style="gap:var(--s5)">
+    <div class="media-grid">
+      ${mediaSlot("banner", "Banner", "1920 × 1080", "r169", p.banner)}
+      ${mediaSlot("thumb", "Thumbnail", "640 × 360", "r169", p.thumb)}
+      ${mediaSlot("poster", "Poster", "600 × 900", "r23", p.poster)}
+    </div>
+    ${field("Fallback gradient", `<div class="gradient-row"><input type="color" id="g1" value="${c1}"><input type="color" id="g2" value="${c2}"><div class="gradient-preview" id="gp" style="background:${esc(p.gradient || `linear-gradient(135deg,${c1},${c2})`)}"></div></div>`, "Shown when an image is missing or still loading.")}
+  </div>`)}`;
+  $("#topMode").value = topMode;
+  bindProject(ed, p);
+}
+
+function bindProject(ed, p){
+  const changed = () => { setDirty(true); renderSidebar(); };
   ed.querySelectorAll("[data-k]").forEach(el => el.oninput = () => {
     const k = el.dataset.k; let v = el.value;
     if(k === "year") v = v === "" ? "" : +v;
     if(k === "badge" && !v) delete p.badge; else p[k] = v;
-    if(["banner","thumb","poster"].includes(k)){ const pv = $("#pv_"+k); pv.style.backgroundImage = v ? `url('${imgURL(v)}')` : ""; pv.textContent = v ? "" : "No image"; }
+    if(k === "title") ed.querySelector(".page-head .h1").textContent = v || "Untitled";
+    if(["banner","thumb","poster"].includes(k)) setPreview(k, v);
     changed();
   });
   ed.querySelectorAll("[data-l]").forEach(el => el.oninput = () => { p[el.dataset.l] = toList(el.value); changed(); });
   ed.querySelectorAll("[data-up]").forEach(el => el.onchange = async () => {
-    const f = el.files[0]; if(!f) return; const k = el.dataset.up;
-    const path = await uploadImage(f); el.value = "";
-    if(path){ p[k] = path; const inp = ed.querySelector(`[data-k="${k}"]`); inp.value = path; inp.oninput(); }
+    const f = el.files[0]; if(!f) return; const k = el.dataset.up; el.value = "";
+    const url = await uploadImage(f);
+    if(url){ p[k] = url; ed.querySelector(`[data-k="${k}"]`).value = url; setPreview(k, url); changed(); }
   });
   $("#featured").onchange = e => { p.featured = e.target.checked; changed(); };
   const setTop = () => { const m = $("#topMode").value; $("#rankWrap").classList.toggle("hidden", m !== "rank");
-    p.top10 = m === "no" ? false : m === "yes" ? true : Math.max(1, +$("#rank").value || 1); changed(); };
+    p.top10 = m === "no" ? false : m === "yes" ? true : Math.min(10, Math.max(1, +$("#rank").value || 1)); changed(); };
   $("#topMode").onchange = setTop; $("#rank").oninput = setTop;
   const setGrad = () => { p.gradient = `linear-gradient(135deg,${$("#g1").value},${$("#g2").value})`; $("#gp").style.background = p.gradient; changed(); };
   $("#g1").oninput = setGrad; $("#g2").oninput = setGrad;
-  const move = d => { const j = sel + d; if(j < 0 || j >= DATA.projects.length) return; [DATA.projects[sel], DATA.projects[j]] = [DATA.projects[j], DATA.projects[sel]]; sel = j; changed(); };
+  const move = d => { const j = sel + d; if(j < 0 || j >= DATA.projects.length) return;
+    [DATA.projects[sel], DATA.projects[j]] = [DATA.projects[j], DATA.projects[sel]]; sel = j; changed(); renderMain(); };
   $("#up").onclick = () => move(-1); $("#down").onclick = () => move(1);
-  $("#dup").onclick = () => { DATA.projects.splice(sel+1, 0, {...structuredClone(p), id: undefined, title: p.title + " (copy)"}); sel++; changed(); renderEditor(); };
-  $("#del").onclick = () => { if(!confirm(`Delete "${p.title}"? (Takes effect when you click Save & Publish)`)) return; DATA.projects.splice(sel,1); sel = null; changed(); renderEditor(); };
+  $("#up").disabled = sel === 0; $("#down").disabled = sel === DATA.projects.length - 1;
+  $("#dup").onclick = () => { const c = structuredClone(p); delete c.id; c.title += " (copy)"; DATA.projects.splice(sel + 1, 0, c); sel++; changed(); renderMain(); };
+  $("#del").onclick = () => { if(!confirm(`Delete "${p.title}"?\n\nThis takes effect when you click Save & Publish.`)) return;
+    DATA.projects.splice(sel, 1); sel = null; view = "empty"; changed(); renderMain(); };
+}
+
+function renderProfile(ed){
+  const P = DATA.profile;
+  ed.innerHTML = `
+  <div class="page-head"><div class="titles"><span class="small">Settings</span><div class="h1">Profile</div></div></div>
+
+  ${card("About you", "Shown on the profile screen and in the contact button.", `<div class="form-grid">
+    ${field("Name", `<input class="input" data-p="name" value="${esc(P.name)}">`)}
+    ${field("Role / tagline", `<input class="input" data-p="role" value="${esc(P.role)}">`)}
+    ${field("WhatsApp number", `<input class="input" data-p="whatsapp" value="${esc(P.whatsapp)}" inputmode="numeric" placeholder="60123456789">`, "Country code and digits only, no + or spaces.")}
+    ${field("Initial", `<input class="input" data-p="initial" maxlength="2" value="${esc(P.initial)}">`, "Used when there's no avatar.")}
+    ${field("Default WhatsApp message", `<input class="input" data-p="whatsappMessage" value="${esc(P.whatsappMessage)}">`, "", true)}
+  </div>`)}
+
+  ${card("Branding", "Logo, avatar and accent colour.", `<div class="stack" style="gap:var(--s5)">
+    <div class="media-grid" style="grid-template-columns:2fr 1fr">
+      <div class="media">
+        <div class="media-label"><b>Logo</b><span class="small">Text or a transparent PNG/SVG, ~600px wide</span></div>
+        <div class="drop r169 contain${isImg(P.logo) ? " has" : ""}" id="pv_logo" style="${isImg(P.logo) ? `background-image:url('${imgURL(P.logo)}')` : ""}">
+          <div class="drop-hint">${isImg(P.logo) ? "Replace image" : "Click to upload"}</div><input type="file" accept="image/*" data-pu="logo"></div>
+        <input class="input path" data-p="logo" value="${esc(P.logo)}" placeholder="e.g. AXE, or an image path / URL">
+      </div>
+      <div class="media">
+        <div class="media-label"><b>Avatar</b><span class="small">300 × 300</span></div>
+        <div class="drop r11${P.avatar ? " has" : ""}" id="pv_avatar" style="${P.avatar ? `background-image:url('${imgURL(P.avatar)}')` : ""}">
+          <div class="drop-hint">${P.avatar ? "Replace image" : "Click to upload"}</div><input type="file" accept="image/*" data-pu="avatar"></div>
+        <input class="input path" data-p="avatar" value="${esc(P.avatar)}" placeholder="path / URL">
+      </div>
+    </div>
+    ${field("Accent colour", `<div class="gradient-row"><input type="color" data-p="color" value="${esc(P.color || "#e50914")}"><span class="muted" id="colorHex">${esc(P.color || "#e50914")}</span></div>`)}
+  </div>`)}`;
+  const upd = (k, v) => { P[k] = v; if(k === "logo" || k === "avatar") setPreview(k, v); if(k === "color") $("#colorHex").textContent = v; setDirty(true); renderSidebar(); };
+  ed.querySelectorAll("[data-p]").forEach(el => el.oninput = () => upd(el.dataset.p, el.value));
+  ed.querySelectorAll("[data-pu]").forEach(el => el.onchange = async () => {
+    const f = el.files[0]; if(!f) return; el.value = ""; const url = await uploadImage(f);
+    if(url){ const k = el.dataset.pu; ed.querySelector(`[data-p="${k}"]`).value = url; upd(k, url); }
+  });
 }
 
 $("#add").onclick = () => {
-  DATA.projects.unshift({ title: "New Project", year: new Date().getFullYear(), type: ["Film"], category: [], role: "", tools: "", desc: "",
+  DATA.projects.unshift({ title: "New project", year: new Date().getFullYear(), type: ["Film"], category: [], role: "", tools: "", desc: "",
     top10: false, featured: false, video: "", gradient: "linear-gradient(135deg,#314755,#26a0da)", thumb: "", poster: "", banner: "" });
-  sel = 0; setDirty(true); $("#filter").value = ""; renderList(); renderEditor(); $("#editor [data-k=title]").select();
+  sel = 0; view = "project"; $("#filter").value = ""; setDirty(true); renderSidebar(); renderMain();
+  const t = $("#editor [data-k=title]"); t.focus(); t.select();
 };
 
-/* ---------- Profile editor ---------- */
-$("#editProfile").onclick = () => {
-  sel = null; renderList(); const p = DATA.profile;
-  $("#editor").innerHTML = `<h2 style="font-size:1rem;margin-bottom:1rem">Profile</h2>
-  <div class="grid">
-    <label>Name<input type="text" data-p="name" value="${esc(p.name)}"></label>
-    <label>Role / tagline<input type="text" data-p="role" value="${esc(p.role)}"></label>
-    <label>WhatsApp <span class="hint">country code, digits only</span><input type="text" data-p="whatsapp" value="${esc(p.whatsapp)}"></label>
-    <label>Initial<input type="text" maxlength="2" data-p="initial" value="${esc(p.initial)}"></label>
-    <label class="full">Default WhatsApp message<input type="text" data-p="whatsappMessage" value="${esc(p.whatsappMessage)}"></label>
-    <label>Accent colour<input type="color" data-p="color" value="${esc(p.color || "#e50914")}" style="height:42px;padding:2px"></label>
-  </div>
-  <h2 style="font-size:.95rem;margin:1.6rem 0 .8rem">Branding</h2>
-  <div class="imgs">
-    <div class="imgf"><label>Logo <span class="hint">text (e.g. AXE) or image path</span></label>
-      <div class="prev r169" id="pv_logo" style="background-size:contain;${/\.(png|jpe?g|svg|webp)$/i.test(p.logo||"") ? `background-image:url('${imgURL(p.logo)}')` : ""}"></div>
-      <div class="row2"><input type="text" data-p="logo" value="${esc(p.logo)}"><span class="btn sm up">Upload<input type="file" accept="image/*" data-pu="logo"></span></div></div>
-    <div class="imgf"><label>Avatar <span class="hint">300×300</span></label>
-      <div class="prev r11" id="pv_avatar" style="${p.avatar ? `background-image:url('${imgURL(p.avatar)}')` : ""}"></div>
-      <div class="row2"><input type="text" data-p="avatar" value="${esc(p.avatar)}"><span class="btn sm up">Upload<input type="file" accept="image/*" data-pu="avatar"></span></div></div>
-  </div>`;
-  const upd = (k, v) => { p[k] = v; if(k==="logo"||k==="avatar"){ const show = k==="avatar" ? !!v : /\.(png|jpe?g|svg|webp)$/i.test(v); $("#pv_"+k).style.backgroundImage = show ? `url('${imgURL(v)}')` : ""; } setDirty(true); renderProfileSum(); renderList(); };
-  document.querySelectorAll("[data-p]").forEach(el => el.oninput = () => upd(el.dataset.p, el.value));
-  document.querySelectorAll("[data-pu]").forEach(el => el.onchange = async () => { const f = el.files[0]; if(!f) return; const path = await uploadImage(f); el.value = "";
-    if(path){ const k = el.dataset.pu; document.querySelector(`[data-p="${k}"]`).value = path; upd(k, path); } });
-};
-
-/* ---------- Session ---------- */
-$("#connect").onclick = async () => {
-  const email = $("#email").value.trim(), password = $("#password").value;
-  if(!email || !password) return toast("Enter your email and password.", "err");
-  $("#connect").disabled = true;
-  const { error } = await db.auth.signInWithPassword({ email, password });
-  $("#connect").disabled = false;
+/* ============ Session ============ */
+$("#loginForm").onsubmit = async e => {
+  e.preventDefault();
+  if(!db) return toast("Add your Supabase URL and key to config.js first.", "err");
+  const btn = $("#connect"); btn.disabled = true; btn.textContent = "Signing in…";
+  const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+  btn.disabled = false; btn.textContent = "Sign in";
   if(error) return toast(error.message, "err");
-  try{ await load(); showApp(); } catch(e){ toast(e.message, "err"); }
+  try{ await load(); showApp(); } catch(err){ toast(err.message, "err"); }
 };
-$("#password").onkeydown = e => { if(e.key === "Enter") $("#connect").click(); };
 function showApp(){ $("#login").classList.add("hidden"); $("#shell").classList.remove("hidden"); }
 $("#logout").onclick = async () => { if(dirty && !confirm("You have unsaved changes. Log out anyway?")) return; await db.auth.signOut(); location.reload(); };
-$("#reload").onclick = () => { if(dirty && !confirm("Discard unsaved changes?")) return; load().catch(e => toast(e.message, "err")); };
 $("#save").onclick = save;
 $("#download").onclick = () => {
-  const out = { profile: DATA.profile, projects: DATA.projects.map(({id, sort_order, top10_rank, updated_at, ...p}) => p) };
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type:"application/json"})); a.download = "projects-backup.json"; a.click();
+  const out = { profile: DATA.profile, projects: DATA.projects.map(({ id, sort_order, top10_rank, updated_at, ...p }) => p) };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+  a.download = `portfolio-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
 };
-addEventListener("keydown", e => { if((e.ctrlKey || e.metaKey) && e.key === "s"){ e.preventDefault(); if(dirty) save(); } });
+addEventListener("keydown", e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){ e.preventDefault(); if(dirty) save(); } });
 addEventListener("beforeunload", e => { if(dirty){ e.preventDefault(); e.returnValue = ""; } });
 
-if(!C.supabaseUrl || /YOUR-/.test(C.supabaseUrl)) toast("Set your Supabase URL and key in config.js first.", "err");
-db.auth.getSession().then(({ data }) => { if(data.session) load().then(showApp).catch(e => toast(e.message, "err")); });
+if(!db) toast("config.js is missing or still has placeholder values.", "err");
+else db.auth.getSession().then(({ data }) => { if(data.session) load().then(showApp).catch(e => toast(e.message, "err")); });
 </script>
 </body>
 </html>
