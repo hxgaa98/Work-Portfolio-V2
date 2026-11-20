@@ -236,23 +236,33 @@ $("#sbtn").onclick = () => { const o = $("#search").classList.toggle("open"); if
 $("#q").oninput = () => { q = $("#q").value.trim().toLowerCase(); render(); };
 $("#q").onkeydown = e => { if(e.key === "Escape"){ $("#q").value = ""; q = ""; $("#search").classList.remove("open"); render(); } };
 addEventListener("scroll", () => $("#nav").classList.toggle("solid", scrollY > 30));
-// Load from Supabase (falls back to projects.json if not configured)
+// Load from Supabase; falls back to projects.json if Supabase fails
+async function loadFromSupabase(C){
+  if(!window.supabase) throw new Error("Supabase library didn't load (CDN blocked?)");
+  const db = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
+  const [pr, pj] = await Promise.all([
+    db.from("profile").select("*").eq("id", 1).maybeSingle(),
+    db.from("projects").select("*").order("sort_order", { ascending: true })
+  ]);
+  if(pr.error) throw new Error("profile: " + pr.error.message);
+  if(pj.error) throw new Error("projects: " + pj.error.message);
+  if(!pj.data.length) throw new Error("projects table is empty");
+  const fromArr = a => Array.isArray(a) ? (a.length > 1 ? a : (a[0] || "")) : (a || "");
+  return { profile: pr.data || {}, projects: pj.data.map(p => ({ ...p, type: fromArr(p.type), category: fromArr(p.category), top10: p.top10_rank ? p.top10_rank : !!p.top10 })) };
+}
 async function loadData(){
-  const C = window.PORTFOLIO_CONFIG || {};
-  if(C.supabaseUrl && C.supabaseAnonKey && window.supabase){
-    const db = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey);
-    const [pr, pj] = await Promise.all([
-      db.from("profile").select("*").eq("id", 1).single(),
-      db.from("projects").select("*").order("sort_order", { ascending: true })
-    ]);
-    if(pr.error) throw pr.error; if(pj.error) throw pj.error;
-    const fromArr = a => Array.isArray(a) ? (a.length > 1 ? a : (a[0] || "")) : (a || "");
-    return { profile: pr.data, projects: pj.data.map(p => ({ ...p, type: fromArr(p.type), category: fromArr(p.category), top10: p.top10_rank ? p.top10_rank : !!p.top10 })) };
-  }
-  const r = await fetch("projects.json"); if(!r.ok) throw 0; return r.json();
+  const C = window.PORTFOLIO_CONFIG;
+  const errs = [];
+  if(!C) errs.push("config.js not found");
+  else if(!C.supabaseUrl || /YOUR-/.test(C.supabaseUrl + C.supabaseAnonKey)) errs.push("config.js still has placeholder values");
+  else { try { return await loadFromSupabase(C); } catch(e){ errs.push("Supabase -> " + (e.message || e)); } }
+  console.warn("[portfolio] Supabase not used:", errs.join(" | "));
+  try { const r = await fetch("projects.json"); if(r.ok) return await r.json(); errs.push("projects.json -> HTTP " + r.status); }
+  catch(e){ errs.push("projects.json -> " + e.message); }
+  throw new Error(errs.join("\n"));
 }
 loadData().then(init)
-  .catch(e => { console.error(e); $("#plist").innerHTML = `<p style="max-width:420px;text-align:center;color:#b3b3b3;line-height:1.5">Couldn't load the portfolio right now. Please try again in a moment.</p>`; });
+  .catch(e => { console.error("[portfolio]", e); $("#plist").innerHTML = `<p style="max-width:520px;text-align:center;color:#b3b3b3;line-height:1.5">Couldn't load the portfolio right now. Please try again in a moment.</p><pre style="max-width:90vw;white-space:pre-wrap;color:#ff6b6b;font-size:.8rem;margin-top:1rem">${esc(e.message)}</pre>`; });
 // "type" can be a single string or an array, e.g. ["Film", "Music Video"]
 const typesOf = p => (Array.isArray(p.type) ? p.type : [p.type]).filter(Boolean);
 const catsOf = p => (Array.isArray(p.category) ? p.category : [p.category]).filter(Boolean);
