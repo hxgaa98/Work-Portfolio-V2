@@ -1,0 +1,63 @@
+name: Supabase Keep Alive
+
+on:
+  schedule:
+    # Monday and Thursday at 06:00 UTC
+    - cron: "0 6 * * 1,4"
+
+  # Allows manual testing
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check configuration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "ERROR: SUPABASE_URL is missing"
+            exit 1
+          fi
+
+          if [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "ERROR: SUPABASE_ANON_KEY is missing"
+            exit 1
+          fi
+
+          echo "Supabase configuration found."
+
+      - name: Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          echo "Sending request to Supabase..."
+
+          HTTP_STATUS=$(curl \
+            --silent \
+            --show-error \
+            --output response.json \
+            --write-out "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/projects?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+
+          echo "HTTP status: ${HTTP_STATUS}"
+
+          if [ -f response.json ]; then
+            echo "Response:"
+            cat response.json
+          fi
+
+          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
+            echo ""
+            echo "ERROR: Supabase returned HTTP ${HTTP_STATUS}"
+            exit 1
+          fi
+
+          echo ""
+          echo "Supabase keep-alive completed successfully."
