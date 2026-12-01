@@ -22,3 +22,9 @@ python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
+
+## Coming Soon row
+
+In the admin editor, open a project and use **Visibility → Show in Coming Soon row**. Enabled projects appear in a **Coming Soon** rail directly below **Top 10 projects**. When no projects have the toggle enabled, the Coming Soon rail is not rendered.
+
+The toggle is stored in the existing `badge` field using an internal `[COMING_SOON]` marker, so no Supabase schema migration is required. Any custom badge label is preserved.

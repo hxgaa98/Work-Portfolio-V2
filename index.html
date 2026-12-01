@@ -560,6 +560,12 @@
     const categoryLabel = project => categoriesOf(project).join(" · ");
     const projectIndex = project => PROJECTS.indexOf(project);
     const topRank = project => typeof project.top10 === "number" ? project.top10 : Number.MAX_SAFE_INTEGER;
+    const COMING_SOON_MARKER = "[COMING_SOON]";
+    const isComingSoon = project => String(project.badge || "").toUpperCase().includes(COMING_SOON_MARKER);
+    const badgeLabel = project => {
+      const label = String(project.badge || "").replace(/\[COMING_SOON\]/ig, "").trim();
+      return label || (isComingSoon(project) ? "COMING SOON" : "");
+    };
     const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const safeBackground = (project, key = "banner") => {
@@ -753,7 +759,7 @@
       const metadata = [project.year, typeLabel(project), project.role].filter(Boolean).join(" · ");
       return `<button class="project-card" type="button" data-details="${index}" aria-label="Open ${esc(project.title)} details">
         <span class="project-art" style="background:${safeBackground(project, "thumb")}"></span>
-        ${project.badge ? `<span class="project-badge">${esc(project.badge)}</span>` : ""}
+        ${badgeLabel(project) ? `<span class="project-badge">${esc(badgeLabel(project))}</span>` : ""}
         <span class="project-card-content"><span class="project-card-title">${esc(project.title)}</span><span class="project-card-meta">${esc(metadata)}</span></span>
       </button>`;
     }
@@ -793,11 +799,13 @@
       }
 
       const top = visible.filter(project => project.top10).sort((a, b) => topRank(a) - topRank(b)).slice(0, 10);
+      const comingSoon = visible.filter(isComingSoon);
       const featured = visible.filter(project => project.featured);
       const recent = [...visible].sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
       const categories = [...new Set(visible.flatMap(categoriesOf))];
       let html = "";
       html += rowSection("Top 10 projects", top, { rank: true, subtitle: "Most selected" });
+      html += rowSection("Coming Soon", comingSoon, { subtitle: "Sneak peek" });
       html += rowSection("Featured now", featured, { subtitle: "See the collection" });
       html += rowSection("Latest releases", recent.slice(0, 12), { subtitle: "Newest first" });
       categories.forEach(category => {

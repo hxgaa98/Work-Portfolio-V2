@@ -288,6 +288,17 @@ const catsOf  = p => (Array.isArray(p.category) ? p.category : [p.category]).fil
 const toList  = s => s.split(",").map(x => x.trim()).filter(Boolean);
 const uniq = a => [...new Set(a)];
 const gradColors = g => { const m = (g || "").match(/#[0-9a-f]{6}/gi) || []; return [m[0] || "#314755", m[1] || "#26a0da"]; };
+const COMING_SOON_MARKER = "[COMING_SOON]";
+const isComingSoon = p => String(p.badge || "").toUpperCase().includes(COMING_SOON_MARKER);
+const badgeLabel = p => String(p.badge || "").replace(/\[COMING_SOON\]/ig, "").trim();
+function setBadgeLabel(p, label){
+  const value = [isComingSoon(p) ? COMING_SOON_MARKER : "", String(label || "").trim()].filter(Boolean).join(" ");
+  if(value) p.badge = value; else delete p.badge;
+}
+function setComingSoon(p, enabled){
+  const label = badgeLabel(p), value = [enabled ? COMING_SOON_MARKER : "", label].filter(Boolean).join(" ");
+  if(value) p.badge = value; else delete p.badge;
+}
 
 /* ============ Data ============ */
 const PCOLS = ["title","year","role","tools","desc","featured","video","badge","gradient","thumb","poster","banner"];
@@ -369,7 +380,7 @@ function renderSidebar(){
     return `<button class="nav-item${view === "project" && i === sel ? " active" : ""}" data-i="${i}">
       <span class="thumb" style="background:${img ? `url('${img}') center/cover,` : ""}${esc(p.gradient || "var(--surface-3)")}"></span>
       <span class="nav-text"><b>${esc(p.title || "Untitled")}</b><small>${esc([p.year, typesOf(p).join(", ")].filter(Boolean).join(" · "))}</small></span>
-      <span class="tags">${p.featured ? `<span class="tag feat">HERO</span>` : ""}${p.top10 ? `<span class="tag top">${typeof p.top10 === "number" ? "#" + p.top10 : "TOP"}</span>` : ""}</span>
+      <span class="tags">${p.featured ? `<span class="tag feat">HERO</span>` : ""}${isComingSoon(p) ? `<span class="tag">SOON</span>` : ""}${p.top10 ? `<span class="tag top">${typeof p.top10 === "number" ? "#" + p.top10 : "TOP"}</span>` : ""}</span>
     </button>`;
   }).join("") : `<div class="empty-list">No projects match “${esc(f)}”.</div>`;
 }
@@ -432,7 +443,7 @@ function renderProject(ed, p){
     ${field("Category", `<input class="input" data-l="category" list="dlCats" value="${esc(catsOf(p).join(", "))}">`, "Separate multiple categories with commas.")}
     ${field("Tools", text("tools", p.tools, 'placeholder="e.g. Blender, After Effects"'), "", true)}
     ${field("Video URL", text("video", p.video, 'type="url" placeholder="https://youtube.com/…"'))}
-    ${field("Badge", text("badge", p.badge, 'placeholder="e.g. NEW"'), "Optional label shown on the hero banner.")}
+    ${field("Badge", text("badge", badgeLabel(p), 'placeholder="e.g. NEW"'), "Optional public label. Coming Soon is managed separately below.")}
   </div>
   <datalist id="dlTypes">${typesDL.map(t => `<option value="${esc(t)}">`).join("")}</datalist>
   <datalist id="dlCats">${catsDL.map(t => `<option value="${esc(t)}">`).join("")}</datalist>`)}
@@ -440,6 +451,8 @@ function renderProject(ed, p){
   ${card("Visibility", "Where this project is highlighted.", `<div class="stack">
     <label class="toggle"><span class="t-text"><b>Feature in hero carousel</b><span class="small">Shown in the large rotating banner at the top.</span></span>
       <span class="switch"><input type="checkbox" id="featured" ${p.featured ? "checked" : ""}><i></i></span></label>
+    <label class="toggle"><span class="t-text"><b>Show in Coming Soon row</b><span class="small">Adds this project to the Coming Soon section directly below Top 10 Projects. The row stays hidden when no projects are enabled.</span></span>
+      <span class="switch"><input type="checkbox" id="comingSoon" ${isComingSoon(p) ? "checked" : ""}><i></i></span></label>
     <div class="form-grid">
       ${field("Top 10 row", `<select class="input" id="topMode"><option value="no">Not included</option><option value="yes">Included (automatic order)</option><option value="rank">Included at a fixed position</option></select>`)}
       <label class="field${topMode === "rank" ? "" : " hidden"}" id="rankWrap"><span>Position</span><input class="input" type="number" min="1" max="10" id="rank" value="${topMode === "rank" ? p.top10 : 1}"><span class="hint">1 is shown first.</span></label>
@@ -463,7 +476,7 @@ function bindProject(ed, p){
   ed.querySelectorAll("[data-k]").forEach(el => el.oninput = () => {
     const k = el.dataset.k; let v = el.value;
     if(k === "year") v = v === "" ? "" : +v;
-    if(k === "badge" && !v) delete p.badge; else p[k] = v;
+    if(k === "badge") setBadgeLabel(p, v); else p[k] = v;
     if(k === "title") ed.querySelector(".page-head .h1").textContent = v || "Untitled";
     if(["banner","thumb","poster"].includes(k)) setPreview(k, v);
     changed();
@@ -475,6 +488,7 @@ function bindProject(ed, p){
     if(url){ p[k] = url; ed.querySelector(`[data-k="${k}"]`).value = url; setPreview(k, url); changed(); }
   });
   $("#featured").onchange = e => { p.featured = e.target.checked; changed(); };
+  $("#comingSoon").onchange = e => { setComingSoon(p, e.target.checked); changed(); };
   const setTop = () => { const m = $("#topMode").value; $("#rankWrap").classList.toggle("hidden", m !== "rank");
     p.top10 = m === "no" ? false : m === "yes" ? true : Math.min(10, Math.max(1, +$("#rank").value || 1)); changed(); };
   $("#topMode").onchange = setTop; $("#rank").oninput = setTop;
