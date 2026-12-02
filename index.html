@@ -548,7 +548,10 @@
     let heroItems = [];
     let heroIndex = 0;
     let heroTimer = null;
+    let heroPreloadPromise = Promise.resolve(false);
+    let heroPaintToken = 0;
     let projectModal = null;
+    const imagePreloads = new Map();
 
     const $ = selector => document.querySelector(selector);
     const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
@@ -568,13 +571,59 @@
     };
     const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const imageSource = (project, key = "banner") =>
+      project[key] || (key === "poster" ? project.thumb || project.banner : project.thumb || project.poster) || "";
+
     const safeBackground = (project, key = "banner") => {
       const gradient = project.gradient || "linear-gradient(135deg,#232526,#414345)";
-      const source = project[key] || (key === "poster" ? project.thumb || project.banner : project.thumb || project.poster);
+      const source = imageSource(project, key);
       if (!source) return gradient;
       const safe = encodeURI(source).replace(/'/g, "%27");
       return `url('${safe}') center/cover no-repeat, ${gradient}`;
     };
+
+    function preloadImage(source, priority = "auto") {
+      if (!source) return Promise.resolve(false);
+      const url = encodeURI(source);
+      if (imagePreloads.has(url)) return imagePreloads.get(url);
+      const promise = new Promise(resolve => {
+        const image = new Image();
+        let settled = false;
+        const finish = loaded => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeout);
+          resolve(loaded);
+        };
+        const timeout = setTimeout(() => finish(false), 4000);
+        image.decoding = "async";
+        if ("fetchPriority" in image) image.fetchPriority = priority;
+        image.onload = () => {
+          const decoded = typeof image.decode === "function" ? image.decode().catch(() => {}) : Promise.resolve();
+          decoded.finally(() => finish(true));
+        };
+        image.onerror = () => finish(false);
+        image.src = url;
+      });
+      imagePreloads.set(url, promise);
+      return promise;
+    }
+
+    function beginPortfolioPreload() {
+      const featured = PROJECTS.filter(project => project.featured);
+      const heroes = (featured.length ? featured : PROJECTS).slice(0, 8);
+      const firstBanner = imageSource(heroes[0] || {}, "banner");
+      const firstReady = preloadImage(firstBanner, "high");
+
+      heroes.slice(1).forEach(project => preloadImage(imageSource(project, "banner"), "high"));
+      const preloadCards = () => PROJECTS.forEach(project => {
+        preloadImage(imageSource(project, "thumb"));
+        if (project.top10) preloadImage(imageSource(project, "poster"));
+      });
+      if ("requestIdleCallback" in window) requestIdleCallback(preloadCards, { timeout: 1200 });
+      else setTimeout(preloadCards, 0);
+      return firstReady;
+    }
 
     const logoMarkup = (className = "") => {
       const logo = PROFILE.logo || PROFILE.initial || "AXE";
@@ -636,6 +685,7 @@
       PROFILE = data.profile || {};
       PROJECTS = Array.isArray(data.projects) ? data.projects : [];
       document.title = `${PROFILE.name || "Portfolio"} · ${PROFILE.role || "Creative Portfolio"}`;
+      heroPreloadPromise = beginPortfolioPreload();
 
       $("#profileBrand").innerHTML = logoMarkup("brand-image");
       $("#homeBrand").innerHTML = logoMarkup("brand-image");
@@ -660,7 +710,7 @@
       buildFilters();
     }
 
-    function enterPortfolio() {
+    async function enterPortfolio() {
       const gate = $("#profiles");
       const showApp = () => {
         gate.classList.add("hidden");
@@ -671,12 +721,19 @@
         window.scrollTo(0, 0);
       };
 
-      if (prefersReducedMotion()) return showApp();
+      if (prefersReducedMotion()) {
+        await heroPreloadPromise;
+        return showApp();
+      }
       gate.classList.add("is-leaving");
-      setTimeout(() => {
-        $("#intro").classList.remove("hidden");
+      setTimeout(async () => {
+        const intro = $("#intro");
+        intro.classList.remove("hidden");
+        const started = performance.now();
+        await heroPreloadPromise;
         showApp();
-        setTimeout(() => $("#intro").classList.add("hidden"), 1750);
+        const remaining = Math.max(0, 1750 - (performance.now() - started));
+        setTimeout(() => intro.classList.add("hidden"), remaining);
       }, 380);
     }
 
@@ -727,9 +784,13 @@
       if (heroItems.length > 1 && !prefersReducedMotion()) heroTimer = setInterval(() => showHero(heroIndex + 1), 8000);
     }
 
-    function showHero(index) {
+    async function showHero(index) {
       if (!heroItems.length) return;
-      heroIndex = (index + heroItems.length) % heroItems.length;
+      const nextIndex = (index + heroItems.length) % heroItems.length;
+      const token = ++heroPaintToken;
+      await preloadImage(imageSource(heroItems[nextIndex], "banner"), "high");
+      if (token !== heroPaintToken) return;
+      heroIndex = nextIndex;
       paintHero();
     }
 
